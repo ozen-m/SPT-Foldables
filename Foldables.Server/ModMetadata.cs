@@ -16,5 +16,5 @@ public record ModMetadata : IModMetadata
     public List<string> Incompatibilities { get; init; } = [];
     public Dictionary<string, Range> ModDependencies { get; init; }
     public string Url { get; init; } = "https://github.com/ozen-m/SPT-Foldables";
-    public string License { get; init; } = "MIT";
+    public string License { get; init; } = "GNU GPLv3";
 }
