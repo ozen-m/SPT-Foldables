@@ -2,8 +2,7 @@ using System.Reflection;
 using EFT;
 using EFT.UI;
 using Foldables.Utils;
-using SPT.Reflection.Patching;
-using TMPro;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Operations.InRaid;
 
@@ -22,7 +21,7 @@ public class ActionsNamePatch : ModulePatch
     {
         if (interactionState != null && interactionState.GetIsFolded())
         {
-            __instance._itemName.text += " (Folded)".Localized().ToUpper();
+            __instance._itemName.text += " (Folded)".Localized().ToUpperInvariant();
         }
     }
 }

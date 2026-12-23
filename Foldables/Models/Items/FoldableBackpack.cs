@@ -1,25 +1,25 @@
 ﻿using Diz.LanguageExtensions;
-using EFT;
 using EFT.InventoryLogic;
 using Foldables.Models.Templates;
 using Foldables.Utils;
-using JetBrains.Annotations;
+using SPTushonka.GameClasses;
 
 namespace Foldables.Models.Items;
 
-public class FoldableBackpack : Backpack, IFoldable
+[GameClass]
+public partial class FoldableBackpack : Backpack, IFoldable
 {
-    [Component]
-    [UsedImplicitly]
-    public readonly ExtendedFoldableComponent Foldable;
+    [GameComponent]
+    public partial ExtendedFoldableComponent Foldable { get; set; }
 
     public bool Folded => Foldable is { Folded: true };
     public int SizeReduceRight => GetTemplate<FoldableBackpackTemplate>().SizeReduceRight;
     public int SizeReduceDown => GetTemplate<FoldableBackpackTemplate>().SizeReduceDown;
     public float FoldingTime => GetTemplate<FoldableBackpackTemplate>().FoldingTime;
 
-    public FoldableBackpack(string id, FoldableBackpackTemplate template)
-        : base(id, template)
+    public partial FoldableBackpack(string id, FoldableBackpackTemplate template);
+
+    partial void OnCreated(string id, FoldableBackpackTemplate template)
     {
         if (template.Foldable)
         {
@@ -46,7 +46,7 @@ public class FoldableBackpack : Backpack, IFoldable
         var hashSum = base.GetHashSum();
         if (Foldable != null)
         {
-            hashSum = hashSum * 27 + Foldable.Folded.GetHashCode();
+            hashSum = hashSum * 27 + Folded.GetHashCode();
         }
         return hashSum;
     }

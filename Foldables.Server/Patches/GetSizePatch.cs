@@ -12,7 +12,7 @@ namespace Foldables.Patches;
 [Injectable]
 public class GetSizePatch : AbstractPatch
 {
-    private static readonly MongoId[] _foldableItems = [BaseClasses.BACKPACK, BaseClasses.VEST, BaseClasses.HEADPHONES];
+    private static readonly MongoId[] _foldableItems = [BaseClasses.BACKPACK, BaseClasses.CHEST_RIG, BaseClasses.HEADPHONES];
     private static ItemHelper _itemHelper;
 
     public GetSizePatch(ItemHelper itemHelper)

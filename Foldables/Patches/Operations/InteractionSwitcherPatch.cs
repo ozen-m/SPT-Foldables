@@ -4,7 +4,7 @@ using EFT.InventoryLogic;
 using EFT.UI;
 using Foldables.Models.Items;
 using Foldables.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Operations;
 
@@ -56,7 +56,8 @@ public class InteractionSwitcherPatch : ModulePatch
                 }
                 return;
             }
-            case EItemInfoButton.Fold when __instance._item is FoldableHeadphones { Parent.Container: Slot }:
+            case EItemInfoButton.Fold
+                when __instance._item is FoldableHelmetHeadSet { Parent.Container: Slot } or FoldableHeadphones { Parent.Container: Slot }:
             case EItemInfoButton.Fold when !Foldables.FoldWhileEquipped.Value && __instance._item is { Parent.Container: Slot }:
             {
                 // Headphones cannot be folded while in a slot

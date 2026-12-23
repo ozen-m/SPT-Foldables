@@ -1,4 +1,5 @@
-﻿using System.Threading;
+using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Comfort.Common;
 using EFT;
@@ -6,7 +7,7 @@ using EFT.Communications;
 using EFT.InventoryLogic;
 using EFT.UI;
 using Foldables.Models.Items;
-using HarmonyLib;
+using SPTushonka.Reflection.Il2Cpp;
 using UnityEngine;
 
 #pragma warning disable CS0618 // Type or member is obsolete
@@ -15,11 +16,6 @@ namespace Foldables.Utils;
 
 public static class ItemUiContextExtensions
 {
-    private static readonly AccessTools.FieldRef<ItemUiContext, InventoryController> _inventoryControllerField = AccessTools.FieldRefAccess<
-        ItemUiContext,
-        InventoryController
-    >("_inventoryController");
-
     private static CancellationTokenSource _foldingCts;
 
     public static bool IsFolding => _foldingCts != null;
@@ -40,7 +36,7 @@ public static class ItemUiContextExtensions
         }
         item.PlayFoldSound();
         var foldEvent = ItemManipulator.Fold(foldableComponent, !foldableComponent.Folded, true);
-        inventoryController ??= _inventoryControllerField(itemUiContext);
+        inventoryController ??= itemUiContext._inventoryController;
         _ = inventoryController.TryRunNetworkTransaction(foldEvent, callback);
     }
 
@@ -79,7 +75,7 @@ public static class ItemUiContextExtensions
             return;
         }
 
-        var inventoryController = _inventoryControllerField(itemUiContext);
+        var inventoryController = itemUiContext._inventoryController;
         inventoryController.StopProcesses();
         StopFolding();
         _foldingCts = force ? null : new CancellationTokenSource();
@@ -102,7 +98,7 @@ public static class ItemUiContextExtensions
         CancellationToken token = default
     )
     {
-        inventoryController ??= _inventoryControllerField(itemUiContext);
+        inventoryController ??= itemUiContext._inventoryController;
         if (
             item.TryMoveContainedItemsToParent(inventoryController)
             && (!Foldables.ShowSpillDialog.Value || await itemUiContext.ShowSpillAndFoldDialogAsync(item))
@@ -113,13 +109,15 @@ public static class ItemUiContextExtensions
                 return;
             }
 
-            callback += (result) =>
-            {
-                if (result.Succeed)
+            callback += new Action<IResult>(
+                (result) =>
                 {
-                    item.TryMoveContainedItemsToParent(inventoryController, false);
+                    if (result.Succeed)
+                    {
+                        item.TryMoveContainedItemsToParent(inventoryController, false);
+                    }
                 }
-            };
+            );
             itemUiContext.FoldItem(item, callback);
         }
         else
@@ -131,11 +129,11 @@ public static class ItemUiContextExtensions
 
     private static Task<bool> ShowSpillAndFoldDialogAsync(this ItemUiContext itemUiContext, Item item)
     {
-        var inventoryController = _inventoryControllerField(itemUiContext);
+        var inventoryController = itemUiContext._inventoryController;
         var itemName = inventoryController.Examined(item) ? item.ShortName : "Unknown item";
         var description = string.Format("Do you want to spill the contents of {0} and fold?".Localized(), itemName.Localized());
 
-        return itemUiContext.ShowMessageWindow(out _, description, null, true);
+        return itemUiContext.ShowMessageWindow(out _, description, null, true).AsManaged();
     }
 
     private static async Task FoldingDelayAsync(

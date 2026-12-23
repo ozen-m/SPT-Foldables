@@ -40,7 +40,8 @@ public class FoldablesOnDIConstruct : IOnDIConstruct
         serviceCollection.AddSingleton(locales);
     }
 
-    private static async Task<T> LoadAsync<T>(string filePath, CancellationToken token = default) where T : new()
+    private static async Task<T> LoadAsync<T>(string filePath, CancellationToken token = default)
+        where T : new()
     {
         if (!File.Exists(filePath))
         {

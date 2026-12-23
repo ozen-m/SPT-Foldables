@@ -11,7 +11,7 @@ public record ModMetadata : IModMetadata
     public string Author { get; init; } = "ozen";
     public List<string> Contributors { get; init; } = [];
     public Version Version { get; init; } = new("2.0.0");
-    public Range SptVersion { get; init; } = new("~4.1.2");
+    public Range SptVersion { get; init; } = new("~5.0.0");
     public bool HasPrepatcher { get; init; } = false;
     public List<string> Incompatibilities { get; init; } = [];
     public Dictionary<string, Range> ModDependencies { get; init; }

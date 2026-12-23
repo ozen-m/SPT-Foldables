@@ -1,29 +1,53 @@
 ﻿using System.Reflection;
 using EFT.InventoryLogic;
-using EFT.UI;
 using EFT.UI.DragAndDrop;
 using Foldables.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Operations;
 
 /// <summary>
-/// Unfold item on add to SlotViews
+/// Unfold when equipping items
 /// </summary>
-public class OnAddToSlotPatch : ModulePatch
+public static class UnfoldOnEquipPatches
 {
-    protected override MethodBase GetTargetMethod()
+    public class OnAddToSlotViewPatch : ModulePatch
     {
-        return typeof(SlotView).GetMethod(nameof(SlotView.OnAddToSlot));
+        protected override MethodBase GetTargetMethod()
+        {
+            return typeof(SlotView).GetMethod(nameof(SlotView.OnAddToSlot));
+        }
+
+        [PatchPostfix]
+        protected static void Postfix(SlotView __instance, Item item, AddItemEventArgs args)
+        {
+            TryUnfoldOnEquip(__instance, item, args);
+        }
     }
 
-    [PatchPostfix]
-    protected static void Postfix(SlotView __instance, Item item, AddItemEventArgs args, ItemUiContext ___ItemUiContext)
+    /// <summary>
+    /// SearchableSlotView.OnAddToSlot inlines call to SlotView.OnAddToSlot
+    /// </summary>
+    public class OnAddToSearchableSlotViewPatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return typeof(SearchableSlotView).GetMethod(nameof(SearchableSlotView.OnAddToSlot));
+        }
+
+        [PatchPostfix]
+        protected static void Postfix(SearchableSlotView __instance, Item item, AddItemEventArgs args)
+        {
+            TryUnfoldOnEquip(__instance, item, args);
+        }
+    }
+
+    private static void TryUnfoldOnEquip(SlotView slotView, Item item, AddItemEventArgs args)
     {
         if (
             args.Status != CommandStatus.Succeed
             || !item.IsFoldableFolded()
-            || __instance is ModSlotView /*ModSlotView conflicts with OnItemAddedPatch*/
+            || slotView is ModSlotView /*ModSlotView conflicts with OnItemAddedPatch*/
         )
         {
             return;
@@ -31,9 +55,9 @@ public class OnAddToSlotPatch : ModulePatch
 
         if (item is Headphones)
         {
-            ___ItemUiContext.FoldItemWithDelay(item, __instance.ParentItemContext, null, true);
+            slotView.ItemUiContext.FoldItemWithDelay(item, slotView.ParentItemContext, force: true);
             return;
         }
-        ___ItemUiContext.FoldItemWithDelay(item, __instance.ParentItemContext);
+        slotView.ItemUiContext.FoldItemWithDelay(item, slotView.ParentItemContext);
     }
 }

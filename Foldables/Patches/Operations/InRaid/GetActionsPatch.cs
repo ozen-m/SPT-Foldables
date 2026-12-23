@@ -1,11 +1,13 @@
+using System;
 using System.Reflection;
+using Comfort.Common;
 using EFT;
 using EFT.Communications;
 using EFT.InventoryLogic;
 using EFT.UI;
 using Foldables.Models.Items;
 using Foldables.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Operations.InRaid;
 
@@ -35,7 +37,7 @@ public class GetActionsPatch : ModulePatch
             {
                 Name = foldableItem.Folded ? "Unfold" : "Fold",
                 TargetName = isExamined ? lootItemName : "Unknown item".Localized(),
-                Action = () =>
+                Action = new Action(() =>
                 {
                     if (owner.Player.CurrentState is not IdlePlayerState)
                     {
@@ -77,7 +79,7 @@ public class GetActionsPatch : ModulePatch
                     {
                         // No delay, use PickUpState
                         rootItem.FoldItem(
-                            (result) =>
+                            new Action<IResult>(result =>
                             {
                                 if (result.Succeed)
                                 {
@@ -93,10 +95,10 @@ public class GetActionsPatch : ModulePatch
                                         }
                                     );
                                 }
-                            }
+                            })
                         );
                     }
-                },
+                }),
                 Disabled = rootItem.RequiresEmptyingBeforeFold(),
             }
         );

@@ -54,19 +54,19 @@ public class Foldables(
 
         var items = templateTable.Items;
 
-        var backpacksItemTemplates = items
-            .Values
-            .Where(i => itemHelper.IsOfBaseclass(i.Id, BaseClasses.BACKPACK) && GetIsFoldable(i.Id, BaseClasses.BACKPACK));
+        var backpacksItemTemplates = items.Values.Where(i =>
+            itemHelper.IsOfBaseclass(i.Id, BaseClasses.BACKPACK) && GetIsFoldable(i.Id, BaseClasses.BACKPACK)
+        );
         AddFoldableProperties(backpacksItemTemplates, BaseClasses.BACKPACK);
 
-        var vestsItemTemplates = items
-            .Values
-            .Where(i => itemHelper.IsOfBaseclass(i.Id, BaseClasses.VEST) && GetIsFoldable(i.Id, BaseClasses.VEST) && !i.Properties!.Slots!.Any());
-        AddFoldableProperties(vestsItemTemplates, BaseClasses.VEST);
+        var vestsItemTemplates = items.Values.Where(i =>
+            itemHelper.IsOfBaseclass(i.Id, BaseClasses.CHEST_RIG) && GetIsFoldable(i.Id, BaseClasses.CHEST_RIG)
+        );
+        AddFoldableProperties(vestsItemTemplates, BaseClasses.CHEST_RIG);
 
-        var headphonesItemTemplates = items
-            .Values
-            .Where(i => itemHelper.IsOfBaseclass(i.Id, BaseClasses.HEADPHONES) && GetIsFoldable(i.Id, BaseClasses.HEADPHONES));
+        var headphonesItemTemplates = items.Values.Where(i =>
+            itemHelper.IsOfBaseclass(i.Id, BaseClasses.HEADPHONES) && GetIsFoldable(i.Id, BaseClasses.HEADPHONES)
+        );
         AddFoldableProperties(headphonesItemTemplates, BaseClasses.HEADPHONES);
 
         foreach (var patch in patches)
@@ -90,28 +90,32 @@ public class Foldables(
         {
             if (locales.TryGetValue(lang, out var locale))
             {
-                lazyLoadLocale.AddTransformer((localeData) =>
-                {
-                    foreach (var (key, value) in locale)
+                lazyLoadLocale.AddTransformer(
+                    (localeData) =>
                     {
-                        localeData.TryAdd(key, value);
-                    }
+                        foreach (var (key, value) in locale)
+                        {
+                            localeData.TryAdd(key, value);
+                        }
 
-                    return localeData;
-                });
+                        return localeData;
+                    }
+                );
             }
             else
             {
                 // We don't have a locale file for the current language, use english
-                lazyLoadLocale.AddTransformer((localeData) =>
-                {
-                    foreach (var (key, value) in locales["en"])
+                lazyLoadLocale.AddTransformer(
+                    (localeData) =>
                     {
-                        localeData.TryAdd(key, value);
-                    }
+                        foreach (var (key, value) in locales["en"])
+                        {
+                            localeData.TryAdd(key, value);
+                        }
 
-                    return localeData;
-                });
+                        return localeData;
+                    }
+                );
             }
         }
     }
@@ -188,15 +192,15 @@ public class Foldables(
 
         var lessCounter = 0;
         itemTemplates
-           .AsParallel()
-           .ForAll(itemTemplate => ProcessTemplate(itemTemplate, baseClass, minSlotCount, maxSlotCount, ref lessCounter));
+            .AsParallel()
+            .ForAll(itemTemplate => ProcessTemplate(itemTemplate, baseClass, minSlotCount, maxSlotCount, ref lessCounter));
 
         var updatedCount = itemTemplates.Length - lessCounter;
         if (baseClass == BaseClasses.BACKPACK)
         {
             L.Info("added-backpacks".Localized(updatedCount));
         }
-        else if (baseClass == BaseClasses.VEST)
+        else if (baseClass == BaseClasses.CHEST_RIG)
         {
             L.Info("added-vests".Localized(updatedCount));
         }
@@ -208,7 +212,7 @@ public class Foldables(
 
     private void ProcessTemplate(TemplateItem itemTemplate, MongoId baseClass, int minSlotCount, int maxSlotCount, ref int lessCounter)
     {
-        var itemProperties = itemTemplate.Properties ?? new TemplateItemProperties();
+        var itemProperties = itemTemplate.Properties;
         var slotCount = GetSlotCount(itemProperties);
         var reduceCellSize = GetReduceCellSize(itemTemplate.Id, slotCount, itemProperties, baseClass);
         if (reduceCellSize is null)
@@ -225,13 +229,17 @@ public class Foldables(
         itemProperties.ExtensionData!["SizeReduceDown"] = reduceCellSize.Height;
         itemProperties.ExtensionData!["FoldingTime"] = foldingTime;
 
-        L.Debug("set-properties".Localized(new
-        {
-            name = itemTemplate.Name,
-            id = itemTemplate.Id,
-            size = GetCellSize(itemProperties),
-            time = foldingTime
-        }));
+        L.Debug(
+            "set-properties".Localized(
+                new
+                {
+                    name = itemTemplate.Name,
+                    id = itemTemplate.Id,
+                    size = GetCellSize(itemProperties),
+                    time = foldingTime,
+                }
+            )
+        );
     }
 
     private bool GetIsFoldable(MongoId itemId, MongoId baseClass)
@@ -254,7 +262,9 @@ public class Foldables(
         {
             return overrideProperties.FoldingTime.Value;
         }
-        if (config.Overrides.TryGetValue(baseClass, out var baseClassOverrideProperties) && baseClassOverrideProperties.FoldingTime.HasValue)
+        if (
+            config.Overrides.TryGetValue(baseClass, out var baseClassOverrideProperties) && baseClassOverrideProperties.FoldingTime.HasValue
+        )
         {
             return baseClassOverrideProperties.FoldingTime.Value;
         }
@@ -302,11 +312,7 @@ public class Foldables(
         {
             foldedCellSize = foldedCellSize.Swap();
         }
-        return new ItemSize
-        {
-            Width = properties.Width!.Value - foldedCellSize.Width,
-            Height = properties.Height!.Value - foldedCellSize.Height,
-        };
+        return new ItemSize { Width = properties.Width - foldedCellSize.Width, Height = properties.Height - foldedCellSize.Height };
     }
 
     private ItemSize GetFoldedCellSize(int gridCount, MongoId baseClass)
@@ -316,7 +322,7 @@ public class Foldables(
         {
             foldedCellSizes = config.BackpackFoldedCellSizes;
         }
-        else if (baseClass == BaseClasses.VEST)
+        else if (baseClass == BaseClasses.CHEST_RIG)
         {
             foldedCellSizes = config.VestFoldedCellSizes;
         }
@@ -367,15 +373,15 @@ public class Foldables(
             return properties.Grids!.Sum(g => g.Properties!.CellsH * g.Properties.CellsV).GetValueOrDefault();
         }
 
-        return properties.Width.GetValueOrDefault() * properties.Height.GetValueOrDefault();
+        return properties.Width * properties.Height;
     }
 
     public static ItemSize GetCellSize(TemplateItemProperties properties)
     {
         return new ItemSize
         {
-            Width = properties.Width.GetValueOrDefault() - properties.SizeReduceRight.GetValueOrDefault(),
-            Height = properties.Height.GetValueOrDefault() - (int)(properties.ExtensionData!.GetValueOrDefault("SizeReduceDown") ?? 0),
+            Width = properties.Width - properties.SizeReduceRight.GetValueOrDefault(),
+            Height = properties.Height - (int)(properties.ExtensionData!.GetValueOrDefault("SizeReduceDown") ?? 0),
         };
     }
 }

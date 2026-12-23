@@ -1,14 +1,25 @@
 ﻿// ReSharper disable UnassignedField.Global
 
 using EFT.InventoryLogic;
+using Il2CppInterop.Runtime.InteropTypes.Fields;
+using SPTushonka.GameClasses;
 
 namespace Foldables.Models.Templates;
 
-public class FoldableBackpackTemplate : BackpackTemplate, IExtendedFoldableComponentTemplate
+[GameClass]
+public partial class FoldableBackpackTemplate : BackpackTemplate, IExtendedFoldableComponentTemplate
 {
-    public bool Foldable { get; set; }
-    public string FoldedSlot { get; set; }
-    public int SizeReduceRight { get; set; }
-    public int SizeReduceDown { get; set; }
-    public float FoldingTime { get; set; }
+    public Il2CppValueField<bool> Foldable;
+
+    [GameField]
+    public partial string FoldedSlot { get; set; }
+
+    [GameField]
+    public partial int SizeReduceRight { get; set; }
+
+    [GameField]
+    public partial int SizeReduceDown { get; set; }
+
+    [GameField]
+    public partial float FoldingTime { get; set; }
 }

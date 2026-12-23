@@ -7,13 +7,10 @@ public static class CommonExtensions
 {
     private static ServerLocalisationService _serverLocalisationService;
 
-    public static void SetServerLocalisationService(ServerLocalisationService service)
-    {
-        _serverLocalisationService = service;
-    }
+    public static void SetServerLocalisationService(ServerLocalisationService service) => _serverLocalisationService = service;
 
     public static ItemSize Swap(this ItemSize itemSize) => new() { Width = itemSize.Height, Height = itemSize.Width };
-    
+
     public static int GetArea(this ItemSize itemSize) => itemSize.Width * itemSize.Height;
 
     public static string Localized(this string key, object args = null) => _serverLocalisationService?.GetText(key, args);

@@ -1,8 +1,7 @@
 ﻿using System.Reflection;
 using EFT.UI.DragAndDrop;
 using Foldables.Models.Items;
-using SPT.Reflection.Patching;
-using UnityEngine.UI;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Sizes;
 
@@ -13,15 +12,15 @@ public class ImageRaycastPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return typeof(GridItemView).GetMethod(nameof(GridItemView.NewItemView));
+        return typeof(ItemView).GetMethod(nameof(ItemView.NewItemView));
     }
 
     [PatchPostfix]
-    protected static void Postfix(GridItemView __instance, Image ___MainImage)
+    protected static void Postfix(ItemView __instance)
     {
         if (__instance.Item is IFoldable)
         {
-            ___MainImage.raycastTarget = false;
+            __instance.MainImage.raycastTarget = false;
         }
     }
 }

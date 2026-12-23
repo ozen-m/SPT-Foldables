@@ -1,9 +1,10 @@
 using System;
 using System.Threading.Tasks;
-using BepInEx.Bootstrap;
+using BepInEx.Unity.IL2CPP;
 using EFT.InventoryLogic;
 using EFT.UI;
 using HarmonyLib;
+using Version = SemanticVersioning.Version;
 
 namespace Foldables.Utils;
 
@@ -48,8 +49,7 @@ internal static class MultiSelectInterop
         {
             return _uiFixesLoaded.Value;
         }
-
-        var present = Chainloader.PluginInfos.TryGetValue("com.tyfon.uifixes", out var pluginInfo);
+        var present = IL2CPPChainloader.Instance.Plugins.TryGetValue("com.tyfon.uifixes", out var pluginInfo);
         var correctVersion = present && pluginInfo.Metadata.Version >= _requiredVersion;
         _uiFixesLoaded = present && correctVersion;
 
@@ -72,20 +72,18 @@ internal static class MultiSelectInterop
                     throw new InvalidOperationException("UI Fixes interop: Required method or field could not be found.");
                 }
 
-                Foldables.LogSource.LogInfo("UI Fixes interop loaded successfully");
+                L.Info("UI Fixes interop loaded successfully");
             }
             catch (Exception ex)
             {
-                Foldables.LogSource.LogError(
-                    $"UI Fixes {pluginInfo!.Metadata.Version} is present but something went wrong. Interop will not work\n{ex}"
-                );
+                L.Error($"UI Fixes {pluginInfo!.Metadata.Version} is present but something went wrong. Interop will not work\n{ex}");
                 _uiFixesLoaded = false;
             }
         }
 
         if (present && !correctVersion)
         {
-            Foldables.LogSource.LogWarning(
+            L.Warning(
                 $"UI Fixes {pluginInfo.Metadata.Version} is present but minimum version: {_requiredVersion} is required, interop will not work"
             );
         }

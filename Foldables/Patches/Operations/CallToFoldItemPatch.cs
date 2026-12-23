@@ -1,11 +1,12 @@
-﻿using System.Reflection;
+﻿using System;
+using System.Reflection;
 using System.Threading.Tasks;
 using Comfort.Common;
 using EFT.InventoryLogic;
 using EFT.UI;
 using Foldables.Models.Items;
 using Foldables.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Operations;
 
@@ -16,13 +17,13 @@ public class CallToFoldItemPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return typeof(BaseItemContextInteractions).GetMethod(nameof(BaseItemContextInteractions.method_32));
+        return typeof(ItemUiContext).GetMethod(nameof(ItemUiContext.FoldItem));
     }
 
     [PatchPrefix]
-    protected static bool Prefix(BaseItemContextInteractions __instance)
+    protected static bool Prefix(ItemUiContext __instance, Item item)
     {
-        if (__instance.Item is not IFoldable foldableItem)
+        if (item is not IFoldable foldableItem)
         {
             return true;
         }
@@ -39,17 +40,17 @@ public class CallToFoldItemPatch : ModulePatch
                     }
 
                     var tcs = new TaskCompletionSource<IResult>();
-                    ItemUiContext.Instance.FoldItemWithDelay(multiSelectItem, itemContext, tcs.SetResult);
+                    ItemUiContext.Instance.FoldItemWithDelay(multiSelectItem, itemContext, new Action<IResult>(tcs.SetResult));
                     return tcs.Task;
                 },
                 foldableItem.Folded ? EItemInfoButton.Unfold : EItemInfoButton.Fold,
                 false,
-                __instance.ItemUiContext
+                __instance
             );
         }
         else
         {
-            __instance.ItemUiContext.FoldItemWithDelay(__instance.Item, __instance.ItemContext);
+            __instance.FoldItemWithDelay(item, __instance.CurrentItemContext);
         }
         return false;
     }

@@ -1,13 +1,20 @@
-﻿using EFT;
+﻿using System;
+using EFT;
 using EFT.InventoryLogic;
+using Il2CppInterop.Runtime.Injection;
 
 namespace Foldables.Models;
 
-public class FoldedInsertError : InventoryError
+public class FoldedInsertError(IntPtr pointer) : InventoryError(pointer)
 {
     public static readonly FoldedInsertError New = new();
 
-    private FoldedInsertError() { }
+    private FoldedInsertError()
+        : this(ClassInjector.DerivedConstructorPointer<FoldedInsertError>())
+    {
+        ClassInjector.DerivedConstructorBody(this);
+        ClassInjector.InvokeBaseConstructor<InventoryError>(this);
+    }
 
     public override string ToString()
     {

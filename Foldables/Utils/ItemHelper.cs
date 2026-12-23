@@ -141,6 +141,7 @@ public static class ItemHelper
     )
     {
         var containedItems = new Stack<Item>();
+        var targets = new Il2CppSystem.Collections.Generic.List<CompoundItem>(1);
         foreach (var grid in grids)
         {
             // Stackable items merge to existing stacks
@@ -152,10 +153,12 @@ public static class ItemHelper
                 }
                 while (containedItems.TryPop(out var containedItem))
                 {
+                    targets.Clear();
+                    targets.Add(rootItem.Parent.Container.ParentItem as CompoundItem);
                     var moveResult = ItemManipulator.QuickFindAppropriatePlace(
                         containedItem,
                         inventoryController,
-                        [rootItem.Parent.Container.ParentItem as CompoundItem],
+                        targets,
                         ItemManipulator.EMoveItemOrder.MoveToAnotherSide,
                         false // Do not simulate since the next result depends on the last
                     );

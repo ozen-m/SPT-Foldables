@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using EFT.UI;
-using JetBrains.Annotations;
 
 namespace Foldables.Utils;
 
@@ -9,7 +8,6 @@ public static class ExtraActionsReturnClassProperties
 {
     private static readonly ConditionalWeakTable<AvailableInteractionState, Properties> _properties = [];
 
-    [UsedImplicitly]
     private class Properties
     {
         public bool Folded;

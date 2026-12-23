@@ -1,15 +1,15 @@
-﻿using EFT;
-using EFT.InventoryLogic;
+﻿using EFT.InventoryLogic;
 using Foldables.Models.Templates;
-using JetBrains.Annotations;
+using Il2CppInterop.Runtime.Injection;
+using SPTushonka.GameClasses;
 
 namespace Foldables.Models.Items;
 
-public class FoldableHeadphones : Headphones, IFoldable
+[GameClass]
+public partial class FoldableHeadphones : HeadSet, IFoldable
 {
-    [Component]
-    [UsedImplicitly]
-    public readonly ExtendedFoldableComponent Foldable;
+    [GameComponent]
+    public partial ExtendedFoldableComponent Foldable { get; set; }
 
     public bool Folded => Foldable is { Folded: true };
     public int SizeReduceRight => GetTemplate<FoldableHeadphonesTemplate>().SizeReduceRight;
@@ -17,8 +17,11 @@ public class FoldableHeadphones : Headphones, IFoldable
     public float FoldingTime => GetTemplate<FoldableHeadphonesTemplate>().FoldingTime;
 
     public FoldableHeadphones(string id, FoldableHeadphonesTemplate template)
-        : base(id, template)
+        : this(ClassInjector.DerivedConstructorPointer<FoldableHeadphones>())
     {
+        ClassInjector.DerivedConstructorBody(this);
+        ClassInjector.InvokeBaseConstructor<HeadSet>(this, id, template);
+
         if (template.Foldable)
         {
             Foldable = new ExtendedFoldableComponent(this, template);
@@ -31,7 +34,7 @@ public class FoldableHeadphones : Headphones, IFoldable
         var hashSum = base.GetHashSum();
         if (Foldable != null)
         {
-            hashSum = hashSum * 27 + Foldable.Folded.GetHashCode();
+            hashSum = hashSum * 27 + Folded.GetHashCode();
         }
         return hashSum;
     }

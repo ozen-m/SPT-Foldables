@@ -1,49 +1,51 @@
+using System;
 using System.Reflection;
+using Comfort.Common;
 using EFT.InventoryLogic;
 using EFT.UI;
 using Foldables.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Operations;
 
 /// <summary>
 /// Unfold on opening a folded item
 /// </summary>
-public class UnfoldOnOpenInteractionPatch : ModulePatch
+public class ContextInteractionsPatches : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return typeof(BaseItemContextInteractions).GetMethod(nameof(BaseItemContextInteractions.method_17));
+        return typeof(ItemUiContext).GetMethod(nameof(ItemUiContext.OpenItem));
     }
 
     // Must happen before
     [PatchPrefix]
-    protected static bool Prefix(BaseItemContextInteractions __instance)
+    public static bool Prefix(ItemUiContext __instance, CompoundItem item, ItemContext itemContext)
     {
-        if (!__instance.Item.IsFoldableFolded())
+        if (!item.IsFoldableFolded())
         {
             return true;
         }
 
-        __instance.ItemUiContext.FoldItemWithDelay(
-            __instance.Item,
-            __instance.ItemContext,
-            (result) =>
-            {
-                if (result.Failed)
+        __instance.FoldItemWithDelay(
+            item,
+            itemContext,
+            new Action<IResult>(
+                (result) =>
                 {
-                    return;
+                    if (result.Succeed)
+                    {
+                        OpenItem(__instance, item, itemContext);
+                    }
                 }
-
-                __instance._onCloseAction();
-                if (__instance.Item is CompoundItem item)
-                {
-                    __instance.ItemUiContext.OpenItem(item, __instance.ItemContext);
-                    // return;
-                }
-                // UnityEngine.Debug.LogError("Trying to open an item which is not a CompoundItem!");
-            }
+            )
         );
         return false;
+    }
+
+    [PatchReverse]
+    public static void OpenItem(ItemUiContext instance, CompoundItem item, ItemContext itemContext)
+    {
+        throw new NotImplementedException("ItemUiContext.OpenItem Stub");
     }
 }

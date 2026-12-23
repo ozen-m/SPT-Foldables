@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 using EFT.InventoryLogic;
 using Foldables.Models.Items;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Sizes;
 
@@ -16,14 +16,7 @@ public class CalculateExtraSizePatch : ModulePatch
     }
 
     [PatchPostfix]
-    protected static void Postfix(
-        CompoundItem __instance,
-        FoldableComponent overrideFoldable,
-        bool overrideValue,
-        Slot overrideSlot,
-        Item overrideSlotContent,
-        ref ExtraSize __result
-    )
+    protected static void Postfix(CompoundItem __instance, FoldableComponent overrideFoldable, bool overrideValue, ref ExtraSize __result)
     {
         if (__instance is not IFoldable foldableItem)
         {

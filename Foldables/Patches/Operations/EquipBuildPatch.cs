@@ -1,43 +1,43 @@
 ﻿using System.Reflection;
-using EFT.InventoryLogic;
 using EFT.UI;
 using Foldables.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Operations;
 
-public class EquipBuildPatch : ModulePatch
+public static class EquipmentBuildsScreenPatches
 {
-    protected override MethodBase GetTargetMethod()
+    public class EquipBuildPatch : ModulePatch
     {
-        return typeof(EquipmentBuildsScreen).GetMethod(nameof(EquipmentBuildsScreen.ApplyBuild));
-    }
-
-    [PatchPostfix]
-    protected static void Postfix(BackEndInventoryController ____realInventoryController)
-    {
-        foreach (var slots in ____realInventoryController.Inventory.Equipment._cachedSlots)
+        protected override MethodBase GetTargetMethod()
         {
-            var item = slots.ContainedItem;
-            if (item.IsFoldableFolded())
-            {
-                item.FoldItem();
-            }
+            return typeof(EquipmentBuildsScreen).GetMethod(nameof(EquipmentBuildsScreen.ApplyBuild));
+        }
+
+        [PatchPostfix]
+        protected static void Postfix(EquipmentBuildsScreen __instance)
+        {
+            UnfoldFoldedItemsOnEquip(__instance);
         }
     }
-}
 
-public class SwapEquipmentPatch : ModulePatch
-{
-    protected override MethodBase GetTargetMethod()
+    public class SwapEquipmentPatch : ModulePatch
     {
-        return typeof(EquipmentBuildsScreen).GetMethod(nameof(EquipmentBuildsScreen.SwapEquipment));
+        protected override MethodBase GetTargetMethod()
+        {
+            return typeof(EquipmentBuildsScreen).GetMethod(nameof(EquipmentBuildsScreen.SwapEquipment));
+        }
+
+        [PatchPostfix]
+        protected static void Postfix(EquipmentBuildsScreen __instance)
+        {
+            UnfoldFoldedItemsOnEquip(__instance);
+        }
     }
 
-    [PatchPostfix]
-    protected static void Postfix(BackEndInventoryController ____realInventoryController)
+    private static void UnfoldFoldedItemsOnEquip(EquipmentBuildsScreen __instance)
     {
-        foreach (var slots in ____realInventoryController.Inventory.Equipment._cachedSlots)
+        foreach (var slots in __instance._realInventoryController.Inventory.Equipment._cachedSlots)
         {
             var item = slots.ContainedItem;
             if (item.IsFoldableFolded())

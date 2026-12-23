@@ -1,8 +1,7 @@
 using System.Reflection;
-using EFT.InventoryLogic;
 using EFT.UI.DragAndDrop;
 using Foldables.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Operations;
 
@@ -13,13 +12,16 @@ public class SearchableItemViewShowPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#pragma warning disable SPT0001
+        // Oddly still runs despite the warning
         return typeof(SearchableItemView).GetMethod(nameof(SearchableItemView.ShowGrids));
+#pragma warning restore SPT0001
     }
 
     [PatchPrefix]
-    protected static bool Prefix(CompoundItem ____item)
+    protected static bool Prefix(SearchableItemView __instance)
     {
-        if (____item.IsFoldableFolded())
+        if (__instance._item.IsFoldableFolded())
         {
             return false;
         }

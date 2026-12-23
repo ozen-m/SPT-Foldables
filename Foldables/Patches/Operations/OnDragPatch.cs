@@ -2,7 +2,7 @@ using System.Reflection;
 using EFT.UI;
 using EFT.UI.DragAndDrop;
 using Foldables.Models.Items;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using UnityEngine;
 
 namespace Foldables.Patches.Operations;
@@ -18,7 +18,7 @@ public class OnDragPatch : ModulePatch
     }
 
     [PatchPrefix]
-    protected static void Prefix(ItemView __instance, ItemUiContext ___ItemUiContext)
+    protected static void Prefix(ItemView __instance)
     {
         if (
             Foldables.FoldWhileDragging.Value
@@ -28,7 +28,7 @@ public class OnDragPatch : ModulePatch
         )
         {
             __instance.ExecuteMiddleClick(); // Fold/unfold
-            RecreateDraggedItemView(__instance, ___ItemUiContext);
+            RecreateDraggedItemView(__instance, __instance.ItemUiContext);
         }
     }
 

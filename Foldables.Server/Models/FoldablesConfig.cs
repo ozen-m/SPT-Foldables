@@ -20,7 +20,7 @@ public record FoldablesConfig
 
     [JsonPropertyName("VestFoldedCellSizes")]
     public CellSizeRange[] VestFoldedCellSizes { get; set; }
-    
+
     [JsonPropertyName("HeadphonesFoldedCellSizes")]
     public CellSizeRange[] HeadphonesFoldedCellSizes { get; set; }
 
