@@ -29,9 +29,10 @@ public class UpdateScalePatch : ModulePatch
         var y = sizeDelta.y;
 
         // Calculate scale and multiply to preserve aspect ratio
-        var scale = __instance.ItemRotation == ItemRotation.Horizontal
-            ? Mathf.Min(itemViewSizeDelta.x / x, itemViewSizeDelta.y / y)
-            : Mathf.Min(itemViewSizeDelta.y / x, itemViewSizeDelta.x / y);
+        var scale =
+            __instance.ItemRotation == ItemRotation.Horizontal
+                ? Mathf.Min(itemViewSizeDelta.x / x, itemViewSizeDelta.y / y)
+                : Mathf.Min(itemViewSizeDelta.y / x, itemViewSizeDelta.x / y);
         ___MainImage.rectTransform.sizeDelta = new Vector2(x * scale, y * scale);
     }
 }

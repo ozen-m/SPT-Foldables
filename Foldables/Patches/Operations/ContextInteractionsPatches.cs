@@ -25,21 +25,25 @@ public class UnfoldOnOpenInteractionPatch : ModulePatch
             return true;
         }
 
-        __instance.ItemUiContext.FoldItemWithDelay(__instance.Item, __instance.ItemContext, (result) =>
-        {
-            if (result.Failed)
+        __instance.ItemUiContext.FoldItemWithDelay(
+            __instance.Item,
+            __instance.ItemContext,
+            (result) =>
             {
-                return;
-            }
+                if (result.Failed)
+                {
+                    return;
+                }
 
-            __instance._onCloseAction();
-            if (__instance.Item is CompoundItem item)
-            {
-                __instance.ItemUiContext.OpenItem(item, __instance.ItemContext);
-                // return;
+                __instance._onCloseAction();
+                if (__instance.Item is CompoundItem item)
+                {
+                    __instance.ItemUiContext.OpenItem(item, __instance.ItemContext);
+                    // return;
+                }
+                // UnityEngine.Debug.LogError("Trying to open an item which is not a CompoundItem!");
             }
-            // UnityEngine.Debug.LogError("Trying to open an item which is not a CompoundItem!");
-        });
+        );
         return false;
     }
 }

@@ -20,10 +20,12 @@ public class OnDragPatch : ModulePatch
     [PatchPrefix]
     protected static void Prefix(ItemView __instance, ItemUiContext ___ItemUiContext)
     {
-        if (Foldables.FoldWhileDragging.Value
+        if (
+            Foldables.FoldWhileDragging.Value
             && __instance.BeingDragged
             && __instance.Item is IFoldable
-            && Input.GetKey(Foldables.FoldWhileDragHotkey.Value.MainKey))
+            && Input.GetKey(Foldables.FoldWhileDragHotkey.Value.MainKey)
+        )
         {
             __instance.ExecuteMiddleClick(); // Fold/unfold
             RecreateDraggedItemView(__instance, ___ItemUiContext);

@@ -59,8 +59,9 @@ internal static class MultiSelectInterop
             {
                 var multiSelectType = Type.GetType("UIFixes.MultiSelect, Tyfon.UIFixes");
                 var applyAllMethodInfo = AccessTools.Method(multiSelectType, "ApplyAll");
-                _applyAllMethod =
-                    AccessTools.MethodDelegate<Action<ItemUiContext, EItemInfoButton, Func<ItemContext, Task>, bool>>(applyAllMethodInfo);
+                _applyAllMethod = AccessTools.MethodDelegate<Action<ItemUiContext, EItemInfoButton, Func<ItemContext, Task>, bool>>(
+                    applyAllMethodInfo
+                );
 
                 var multiSelectControllerType = Type.GetType("UIFixes.MultiSelectController, Tyfon.UIFixes");
                 var getCountMethodInfo = AccessTools.Method(multiSelectControllerType, "GetCount");

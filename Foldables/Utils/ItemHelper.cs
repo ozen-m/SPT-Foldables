@@ -22,12 +22,7 @@ public static class ItemHelper
     /// <summary>
     /// Fold item with delay. Delays only in raid
     /// </summary>
-    public static void FoldItemWithDelay(
-        this Item item,
-        ItemContext itemContext = null,
-        Callback callback = null,
-        bool force = false
-    )
+    public static void FoldItemWithDelay(this Item item, ItemContext itemContext = null, Callback callback = null, bool force = false)
     {
         ItemUiContext.Instance.FoldItemWithDelay(item, itemContext, callback, force);
     }
@@ -47,10 +42,7 @@ public static class ItemHelper
     /// </summary>
     /// <param name="rootItem">The item whose contents will be spilled</param>
     /// <returns>True if possible/succeeded</returns>
-    public static bool TryMoveContainedItemsToParent(
-        this Item rootItem,
-        InventoryController inventoryController,
-        bool simulate = true)
+    public static bool TryMoveContainedItemsToParent(this Item rootItem, InventoryController inventoryController, bool simulate = true)
     {
         if (rootItem.Parent.Container.ParentItem is InventoryEquipment || rootItem is not CompoundItem compoundItem)
         {
@@ -67,11 +59,7 @@ public static class ItemHelper
             var foldableComponent = rootItem.GetItemComponent<FoldableComponent>();
             if (foldableComponent != null)
             {
-                var foldOp = ItemManipulator.Fold(
-                    foldableComponent,
-                    !foldableComponent.Folded,
-                    false
-                );
+                var foldOp = ItemManipulator.Fold(foldableComponent, !foldableComponent.Folded, false);
                 if (foldOp.Failed)
                 {
                     return false;
@@ -137,7 +125,8 @@ public static class ItemHelper
         Item rootItem,
         Grid[] containers,
         Stack<OperationResult> operations,
-        InventoryController inventoryController)
+        InventoryController inventoryController
+    )
     {
         Stack<Item> containedItems = new();
         foreach (var container in containers)

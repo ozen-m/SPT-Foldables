@@ -20,10 +20,11 @@ public class OnAddToSlotPatch : ModulePatch
     [PatchPostfix]
     protected static void Postfix(SlotView __instance, Item item, AddItemEventArgs args, ItemUiContext ___ItemUiContext)
     {
-        if (args.Status != CommandStatus.Succeed
+        if (
+            args.Status != CommandStatus.Succeed
             || !item.IsFoldableFolded()
             || __instance is ModSlotView /*ModSlotView conflicts with OnItemAddedPatch*/
-           )
+        )
         {
             return;
         }

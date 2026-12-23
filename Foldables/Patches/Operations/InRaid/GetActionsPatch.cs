@@ -30,61 +30,76 @@ public class GetActionsPatch : ModulePatch
         var controller = owner.Player.InventoryController;
         var isExamined = controller.Examined(rootItem);
 
-        __result.Actions.Add(new InteractionAction
-        {
-            Name = foldableItem.Folded ? "Unfold" : "Fold",
-            TargetName = isExamined ? lootItemName : "Unknown item".Localized(),
-            Action = () =>
+        __result.Actions.Add(
+            new InteractionAction
             {
-                if (owner.Player.CurrentState is not IdlePlayerState)
+                Name = foldableItem.Folded ? "Unfold" : "Fold",
+                TargetName = isExamined ? lootItemName : "Unknown item".Localized(),
+                Action = () =>
                 {
-                    NotificationManager.DisplayWarningNotification("Cannot fold the item while moving".Localized());
-                    return;
-                }
+                    if (owner.Player.CurrentState is not IdlePlayerState)
+                    {
+                        NotificationManager.DisplayWarningNotification("Cannot fold the item while moving".Localized());
+                        return;
+                    }
 
-                if (foldableItem.FoldingTime > 0f)
-                {
-                    // Simulate folding in raid by using PlantStateClass
-                    var foldingResult = ItemManipulator.Fold(foldableComponent, !foldableComponent.Folded, false);
-                    owner.Player.CurrentManagedState.Plant(true, false, foldableItem.FoldingTime, (successful) =>
+                    if (foldableItem.FoldingTime > 0f)
                     {
-                        // Might appear that the operation failed (due to delay in callback) so do not simulate
-                        if (successful)
-                        {
-                            _ = controller.TryRunNetworkTransaction(foldingResult, (_) =>
+                        // Simulate folding in raid by using PlantStateClass
+                        var foldingResult = ItemManipulator.Fold(foldableComponent, !foldableComponent.Folded, false);
+                        owner.Player.CurrentManagedState.Plant(
+                            true,
+                            false,
+                            foldableItem.FoldingTime,
+                            (successful) =>
                             {
-                                // "Take" action missing unless forced to update interactions
-                                owner.InteractionsChangedHandler();
-                            });
-                            rootItem.PlayFoldSound();
-                        }
-                        else
-                        {
-                            foldingResult.Value.RollBack();
-                        }
-                    });
-                }
-                else
-                {
-                    // No delay, use PickUpState
-                    rootItem.FoldItem((result) =>
-                    {
-                        if (result.Succeed)
-                        {
-                            owner.Player.CurrentManagedState.Pickup(true, () =>
-                            {
-                                owner.Player.UpdateInteractionCast();
-                                if (owner.Player.CurrentState is PickUpState pickupStateClass)
+                                // Might appear that the operation failed (due to delay in callback) so do not simulate
+                                if (successful)
                                 {
-                                    pickupStateClass.Pickup(false, null);
+                                    _ = controller.TryRunNetworkTransaction(
+                                        foldingResult,
+                                        (_) =>
+                                        {
+                                            // "Take" action missing unless forced to update interactions
+                                            owner.InteractionsChangedHandler();
+                                        }
+                                    );
+                                    rootItem.PlayFoldSound();
                                 }
-                            });
-                        }
-                    });
-                }
-            },
-            Disabled = rootItem.RequiresEmptyingBeforeFold()
-        });
+                                else
+                                {
+                                    foldingResult.Value.RollBack();
+                                }
+                            }
+                        );
+                    }
+                    else
+                    {
+                        // No delay, use PickUpState
+                        rootItem.FoldItem(
+                            (result) =>
+                            {
+                                if (result.Succeed)
+                                {
+                                    owner.Player.CurrentManagedState.Pickup(
+                                        true,
+                                        () =>
+                                        {
+                                            owner.Player.UpdateInteractionCast();
+                                            if (owner.Player.CurrentState is PickUpState pickupStateClass)
+                                            {
+                                                pickupStateClass.Pickup(false, null);
+                                            }
+                                        }
+                                    );
+                                }
+                            }
+                        );
+                    }
+                },
+                Disabled = rootItem.RequiresEmptyingBeforeFold(),
+            }
+        );
 
         if (foldableItem.Folded)
         {

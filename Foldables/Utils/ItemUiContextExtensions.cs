@@ -16,8 +16,10 @@ namespace Foldables.Utils;
 
 public static class ItemUiContextExtensions
 {
-    private static readonly AccessTools.FieldRef<ItemUiContext, InventoryController> _inventoryControllerField =
-        AccessTools.FieldRefAccess<ItemUiContext, InventoryController>("_inventoryController");
+    private static readonly AccessTools.FieldRef<ItemUiContext, InventoryController> _inventoryControllerField = AccessTools.FieldRefAccess<
+        ItemUiContext,
+        InventoryController
+    >("_inventoryController");
 
     private static CancellationTokenSource _foldingCts;
 
@@ -93,14 +95,23 @@ public static class ItemUiContextExtensions
                     itemContextAbstractClass,
                     _foldingCts?.Token,
                     callback
-                ));
+                )
+            );
         }
     }
 
-    private static async Task HandleNonEmptyFoldingAsync(ItemUiContext itemUiContext, Item item, Callback callback = null, InventoryController inventoryController = null)
+    private static async Task HandleNonEmptyFoldingAsync(
+        ItemUiContext itemUiContext,
+        Item item,
+        Callback callback = null,
+        InventoryController inventoryController = null
+    )
     {
         inventoryController ??= _inventoryControllerField(itemUiContext);
-        if (item.TryMoveContainedItemsToParent(inventoryController) && (!Foldables.ShowSpillDialog.Value || await itemUiContext.ShowSpillAndFoldDialogAsync(item)))
+        if (
+            item.TryMoveContainedItemsToParent(inventoryController)
+            && (!Foldables.ShowSpillDialog.Value || await itemUiContext.ShowSpillAndFoldDialogAsync(item))
+        )
         {
             callback += (result) =>
             {
