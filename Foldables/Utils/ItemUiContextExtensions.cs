@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Diagnostics;
-using System.Threading;
+﻿using System.Threading;
 using System.Threading.Tasks;
 using Comfort.Common;
 using EFT;
@@ -9,6 +7,7 @@ using EFT.InventoryLogic;
 using EFT.UI;
 using Foldables.Models.Items;
 using HarmonyLib;
+using UnityEngine;
 
 #pragma warning disable CS0618 // Type or member is obsolete
 
@@ -51,7 +50,7 @@ public static class ItemUiContextExtensions
     public static void FoldItemWithDelay(
         this ItemUiContext itemUiContext,
         Item item,
-        ItemContext itemContextAbstractClass = null,
+        ItemContext itemContext = null,
         Callback callback = null,
         bool force = false
     )
@@ -62,15 +61,15 @@ public static class ItemUiContextExtensions
             return;
         }
 
+        // Close the "open" grid window when folding item
+        itemContext?.CloseDependentWindows();
+
         if (!InGameStatus.InRaid || foldableItem.FoldingTime <= 0f)
         {
-            // Close the "open" grid window when item is folded
-            itemContextAbstractClass?.CloseDependentWindows();
-
             // If to fold but not empty, ask if player wants to spill container contents
             if (item.RequiresEmptyingBeforeFold())
             {
-                _ = HandleNonEmptyFoldingAsync(itemUiContext, item, callback);
+                _ = HandleNonEmptyFoldingAsync(itemUiContext, item, 0f, callback);
             }
             else
             {
@@ -81,30 +80,26 @@ public static class ItemUiContextExtensions
         }
 
         var inventoryController = _inventoryControllerField(itemUiContext);
-        if (inventoryController is Player.PlayerInventoryController playerInventoryController)
-        {
-            inventoryController.StopProcesses();
-            StopFolding();
-            _foldingCts = force ? null : new CancellationTokenSource();
-            playerInventoryController.Player.StartCoroutine(
-                FoldingDelay(
-                    item,
-                    foldableItem.FoldingTime,
-                    inventoryController,
-                    itemUiContext,
-                    itemContextAbstractClass,
-                    _foldingCts?.Token,
-                    callback
-                )
-            );
-        }
+        inventoryController.StopProcesses();
+        StopFolding();
+        _foldingCts = force ? null : new CancellationTokenSource();
+        _ = FoldingDelayAsync(
+            item,
+            foldableItem.FoldingTime,
+            inventoryController,
+            itemUiContext,
+            callback,
+            force ? CancellationToken.None : _foldingCts.Token
+        );
     }
 
     private static async Task HandleNonEmptyFoldingAsync(
         ItemUiContext itemUiContext,
         Item item,
+        float delaySeconds,
         Callback callback = null,
-        InventoryController inventoryController = null
+        InventoryController inventoryController = null,
+        CancellationToken token = default
     )
     {
         inventoryController ??= _inventoryControllerField(itemUiContext);
@@ -113,6 +108,11 @@ public static class ItemUiContextExtensions
             && (!Foldables.ShowSpillDialog.Value || await itemUiContext.ShowSpillAndFoldDialogAsync(item))
         )
         {
+            if (delaySeconds > 0f && !await FoldingEventAsync(item, delaySeconds, inventoryController, callback, token))
+            {
+                return;
+            }
+
             callback += (result) =>
             {
                 if (result.Succeed)
@@ -138,14 +138,32 @@ public static class ItemUiContextExtensions
         return await itemUiContext.ShowMessageWindow(out _, description, null, true);
     }
 
-    private static IEnumerator FoldingDelay(
+    private static async Task FoldingDelayAsync(
         Item item,
         float seconds,
         InventoryController inventoryController,
         ItemUiContext itemUiContext,
-        ItemContext itemContext,
-        CancellationToken? token,
-        Callback callback = null
+        Callback callback = null,
+        CancellationToken token = default
+    )
+    {
+        // If to fold but not empty, ask if player wants to spill container contents
+        if (item.RequiresEmptyingBeforeFold())
+        {
+            await HandleNonEmptyFoldingAsync(itemUiContext, item, seconds, callback, inventoryController, token);
+        }
+        else if (await FoldingEventAsync(item, seconds, inventoryController, callback, token))
+        {
+            itemUiContext.FoldItem(item, callback);
+        }
+    }
+
+    private static async Task<bool> FoldingEventAsync(
+        Item item,
+        float seconds,
+        InventoryController inventoryController,
+        Callback callback = null,
+        CancellationToken token = default
     )
     {
         // Use LoadMagazineEvent for our UI
@@ -155,31 +173,20 @@ public static class ItemUiContextExtensions
         var stopFoldEvent = new LoadMagazineEventArgs(parent, item, 1, seconds, CommandStatus.Succeed, owner);
         inventoryController.RaiseLoadMagazineEvent(startFoldEvent);
 
-        var timer = Stopwatch.StartNew();
-        while (timer.Elapsed.TotalSeconds < seconds)
+        while (seconds > 0f)
         {
-            if (token is { IsCancellationRequested: true })
+            await Task.Yield();
+            seconds -= Time.deltaTime;
+
+            if (token.IsCancellationRequested)
             {
                 inventoryController.RaiseLoadMagazineEvent(stopFoldEvent);
                 callback?.Fail("Folding was cancelled");
-                yield break;
+                return false;
             }
-            yield return null;
         }
         inventoryController.RaiseLoadMagazineEvent(stopFoldEvent);
-
-        // Close the "open" grid window when item is folded
-        itemContext?.CloseDependentWindows();
-
-        // If to fold but not empty, ask if player wants to spill container contents
-        if (item.RequiresEmptyingBeforeFold())
-        {
-            _ = HandleNonEmptyFoldingAsync(itemUiContext, item, callback, inventoryController);
-        }
-        else
-        {
-            itemUiContext.FoldItem(item, callback);
-        }
+        return true;
     }
 
     public static void StopFolding()
