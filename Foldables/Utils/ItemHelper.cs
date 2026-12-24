@@ -44,16 +44,16 @@ public static class ItemHelper
     /// <returns>True if possible/succeeded</returns>
     public static bool TryMoveContainedItemsToParent(this Item rootItem, InventoryController inventoryController, bool simulate = true)
     {
-        if (rootItem.Parent.Container.ParentItem is InventoryEquipment || rootItem is not CompoundItem compoundItem)
+        if (rootItem is not CompoundItem compoundItem || rootItem.Parent.Container.ParentItem is InventoryEquipment)
         {
             // Do not move contents if item is equipped
             return false;
         }
         Stack<OperationResult> operations = new();
 
-        /*Fold IFoldable item when simulating
-        When not simulating, it is assumed item is already folded
-        THEN move items to parent (call to this happens after folding)*/
+        // Fold IFoldable item when simulating.
+        // When not simulating, it is assumed the item is already folded
+        // THEN move items to parent (call to this happens after folding)
         if (simulate && rootItem is IFoldable)
         {
             var foldableComponent = rootItem.GetItemComponent<FoldableComponent>();
@@ -68,7 +68,7 @@ public static class ItemHelper
             }
         }
 
-        var succeeded = ProcessContainerItems(rootItem, compoundItem.Grids, operations, inventoryController);
+        var succeeded = MoveContainerItems(rootItem, compoundItem.Grids, operations, inventoryController);
         if (!simulate && succeeded)
         {
             while (operations.TryPop(out var moveOp))
@@ -133,20 +133,20 @@ public static class ItemHelper
         return false;
     }
 
-    private static bool ProcessContainerItems(
+    private static bool MoveContainerItems(
         Item rootItem,
-        Grid[] containers,
+        Grid[] grids,
         Stack<OperationResult> operations,
         InventoryController inventoryController
     )
     {
-        Stack<Item> containedItems = new();
-        foreach (var container in containers)
+        var containedItems = new Stack<Item>();
+        foreach (var grid in grids)
         {
             // Stackable items merge to existing stacks
-            while (container.ItemCollection.Count > 0)
+            while (grid.ItemCollection.Count > 0)
             {
-                foreach (var item in container.ItemCollection.Keys) // container.Items
+                foreach (var item in grid.ItemCollection.ItemsList)
                 {
                     containedItems.Push(item);
                 }
@@ -159,14 +159,11 @@ public static class ItemHelper
                         ItemManipulator.EMoveItemOrder.MoveToAnotherSide,
                         false // Do not simulate since the next result depends on the last
                     );
-                    if (moveResult.Succeeded)
-                    {
-                        operations.Push(moveResult);
-                    }
-                    else
+                    if (moveResult.Failed)
                     {
                         return false;
                     }
+                    operations.Push(moveResult);
                 }
             }
         }
