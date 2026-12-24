@@ -31,7 +31,7 @@ using UnityEngine;
 
 namespace Foldables;
 
-[BepInPlugin("com.ozen.foldables", "Foldables", "1.1.1")]
+[BepInPlugin("com.ozen.foldables", "Foldables", "2.0.0")]
 [BepInDependency("com.tyfon.uifixes", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("com.ozen.continuousloadammo", BepInDependency.DependencyFlags.SoftDependency)]
 public class Foldables : BaseUnityPlugin
