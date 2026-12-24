@@ -129,13 +129,13 @@ public static class ItemUiContextExtensions
         }
     }
 
-    private static async Task<bool> ShowSpillAndFoldDialogAsync(this ItemUiContext itemUiContext, Item item)
+    private static Task<bool> ShowSpillAndFoldDialogAsync(this ItemUiContext itemUiContext, Item item)
     {
         var inventoryController = _inventoryControllerField(itemUiContext);
         var itemName = inventoryController.Examined(item) ? item.ShortName : "Unknown item";
         var description = string.Format("Do you want to spill the contents of {0} and fold?".Localized(), itemName.Localized());
 
-        return await itemUiContext.ShowMessageWindow(out _, description, null, true);
+        return itemUiContext.ShowMessageWindow(out _, description, null, true);
     }
 
     private static async Task FoldingDelayAsync(
