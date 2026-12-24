@@ -3,11 +3,15 @@ using EFT.InventoryLogic;
 
 namespace Foldables.Models;
 
-public class FoldedInsertError(Item item) : InventoryError
+public class FoldedInsertError : InventoryError
 {
+    public static readonly FoldedInsertError New = new();
+
+    private FoldedInsertError() { }
+
     public override string ToString()
     {
-        return $"Cannot insert {item} when container is folded";
+        return "Cannot insert when container is folded";
     }
 
     public override string GetLocalizedDescription()

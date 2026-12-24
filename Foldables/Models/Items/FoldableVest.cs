@@ -32,11 +32,11 @@ public class FoldableVest : Vest, IFoldable
     {
         if (Folded)
         {
-            return new FoldedInsertError(item);
+            return FoldedInsertError.New;
         }
         if (this.IsFolding(itemController))
         {
-            return new BusyInsertError(item);
+            return BusyInsertError.New;
         }
         return base.Apply(itemController, item, count, simulate);
     }
