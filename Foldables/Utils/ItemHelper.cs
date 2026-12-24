@@ -121,6 +121,18 @@ public static class ItemHelper
         Singleton<GUISounds>.Instance.PlayUISound(EUISoundType.MenuStock);
     }
 
+    public static bool IsFolding(this Item item, ItemController controller)
+    {
+        foreach (var activeEvent in controller.ActiveEvents)
+        {
+            if (activeEvent is LoadMagazineEventArgs loadEvent && loadEvent.TargetItem == item)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static bool ProcessContainerItems(
         Item rootItem,
         Grid[] containers,

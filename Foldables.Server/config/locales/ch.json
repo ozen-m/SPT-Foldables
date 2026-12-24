@@ -12,7 +12,9 @@
 
   // Client locales
   "Container is folded": "该物品已被折叠！",
+  "Container is busy": "Container is busy",
   "Item is folded and can't unfold in place": "被折叠的物品不能在这个位置展开。",
+  "Cannot open the item now": "Cannot open the item now",
   "Cannot fold the item now": "该物品现在无被法折叠或展开！",
   "Cannot fold the item while moving": "当前处于移动中，无法折叠或展开该物品！",
   "Cannot fold the container with items inside": "该物品内有东西，无法进行折叠！",

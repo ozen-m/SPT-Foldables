@@ -2,6 +2,7 @@ using Diz.LanguageExtensions;
 using EFT;
 using EFT.InventoryLogic;
 using Foldables.Models.Templates;
+using Foldables.Utils;
 using JetBrains.Annotations;
 
 namespace Foldables.Models.Items;
@@ -32,6 +33,10 @@ public class FoldableVest : Vest, IFoldable
         if (Folded)
         {
             return new FoldedInsertError(item);
+        }
+        if (this.IsFolding(itemController))
+        {
+            return new BusyInsertError(item);
         }
         return base.Apply(itemController, item, count, simulate);
     }

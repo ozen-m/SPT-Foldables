@@ -10,7 +10,9 @@
 
   // Client locales
   "Container is folded": "Контейнер сложен",
+  "Container is busy": "Container is busy",
   "Item is folded and can't unfold in place": "Предмет сложен и не раскладывается на месте",
+  "Cannot open the item now": "Cannot open the item now",
   "Cannot fold the item now": "Сейчас нельзя сложить этот предмет",
   "Cannot fold the item while moving": "Невозможно сложить предмет во время его перемещения",
   "Cannot fold the container with items inside": "Контейнер с содержимым внутри нельзя сложить",

@@ -10,7 +10,9 @@
 
   // Client locales
   "Container is folded": "Container is folded",
+  "Container is busy": "Container is busy",
   "Item is folded and can't unfold in place": "Item is folded and can't unfold in place",
+  "Cannot open the item now": "Cannot open the item now",
   "Cannot fold the item now": "Cannot fold the item now",
   "Cannot fold the item while moving": "Cannot fold the item while moving",
   "Cannot fold the container with items inside": "Cannot fold the container with items inside",

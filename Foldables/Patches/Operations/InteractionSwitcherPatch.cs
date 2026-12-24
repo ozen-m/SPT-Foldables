@@ -14,6 +14,7 @@ namespace Foldables.Patches.Operations;
 public class InteractionSwitcherPatch : ModulePatch
 {
     private static readonly FailedResult _foldItemFail = new("Cannot fold the item now");
+    private static readonly FailedResult _openItemFail = new("Cannot open the item now");
     private static readonly FailedResult _openContainerFail = new("Item is folded and can't unfold in place");
     private static readonly FailedResult _foldItemEquippedFail = new("Cannot fold while the item is equipped");
     private static readonly FailedResult _itemsInsideFail = new("Cannot fold the container with items inside");
@@ -38,6 +39,12 @@ public class InteractionSwitcherPatch : ModulePatch
             {
                 // Change failed result error from `stock` to `item`
                 __result = _foldItemFail;
+                return;
+            }
+            case EItemInfoButton.Open when __instance._item.CheckAction(null).Failed:
+            {
+                // If item is busy (e.g., folding/unfolding), don't allow opening
+                __result = _openItemFail;
                 return;
             }
             case EItemInfoButton.Open when __instance._item.IsFoldableFolded():
