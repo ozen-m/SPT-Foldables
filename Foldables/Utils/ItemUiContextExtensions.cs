@@ -23,12 +23,7 @@ public static class ItemUiContextExtensions
     /// <summary>
     /// <see cref="ItemUiContext.FoldItem"/> with callback
     /// </summary>
-    public static void FoldItem(
-        this ItemUiContext itemUiContext,
-        Item item,
-        Callback callback,
-        InventoryController inventoryController = null /*Is this really necessary*/
-    )
+    public static void FoldItem(this ItemUiContext itemUiContext, Item item, Callback callback)
     {
         if (!ItemManipulator.CanFold(item, out var foldableComponent))
         {
@@ -36,8 +31,7 @@ public static class ItemUiContextExtensions
         }
         item.PlayFoldSound();
         var foldEvent = ItemManipulator.Fold(foldableComponent, !foldableComponent.Folded, true);
-        inventoryController ??= itemUiContext._inventoryController;
-        _ = inventoryController.TryRunNetworkTransaction(foldEvent, callback);
+        _ = itemUiContext._inventoryController.TryRunNetworkTransaction(foldEvent, callback);
     }
 
     /// <summary>
@@ -79,14 +73,7 @@ public static class ItemUiContextExtensions
         inventoryController.StopProcesses();
         StopFolding();
         _foldingCts = force ? null : new CancellationTokenSource();
-        _ = FoldingDelayAsync(
-            item,
-            foldableItem.FoldingTime,
-            inventoryController,
-            itemUiContext,
-            callback,
-            force ? CancellationToken.None : _foldingCts.Token
-        );
+        _ = FoldingDelayAsync(item, foldableItem.FoldingTime, itemUiContext, callback, force ? CancellationToken.None : _foldingCts.Token);
     }
 
     private static async Task HandleNonEmptyFoldingAsync(
@@ -94,11 +81,10 @@ public static class ItemUiContextExtensions
         Item item,
         float delaySeconds,
         Callback callback = null,
-        InventoryController inventoryController = null,
         CancellationToken token = default
     )
     {
-        inventoryController ??= itemUiContext._inventoryController;
+        var inventoryController = itemUiContext._inventoryController;
         if (
             item.TryMoveContainedItemsToParent(inventoryController)
             && (!Foldables.ShowSpillDialog.Value || await itemUiContext.ShowSpillAndFoldDialogAsync(item))
@@ -129,8 +115,7 @@ public static class ItemUiContextExtensions
 
     private static Task<bool> ShowSpillAndFoldDialogAsync(this ItemUiContext itemUiContext, Item item)
     {
-        var inventoryController = itemUiContext._inventoryController;
-        var itemName = inventoryController.Examined(item) ? item.ShortName : "Unknown item";
+        var itemName = itemUiContext._inventoryController.Examined(item) ? item.ShortName : "Unknown item";
         var description = string.Format("Do you want to spill the contents of {0} and fold?".Localized(), itemName.Localized());
 
         return itemUiContext.ShowMessageWindow(out _, description, null, true).AsManaged();
@@ -139,7 +124,6 @@ public static class ItemUiContextExtensions
     private static async Task FoldingDelayAsync(
         Item item,
         float seconds,
-        InventoryController inventoryController,
         ItemUiContext itemUiContext,
         Callback callback = null,
         CancellationToken token = default
@@ -148,9 +132,9 @@ public static class ItemUiContextExtensions
         // If to fold but not empty, ask if player wants to spill container contents
         if (item.RequiresEmptyingBeforeFold())
         {
-            await HandleNonEmptyFoldingAsync(itemUiContext, item, seconds, callback, inventoryController, token);
+            await HandleNonEmptyFoldingAsync(itemUiContext, item, seconds, callback, token);
         }
-        else if (await FoldingEventAsync(item, seconds, inventoryController, callback, token))
+        else if (await FoldingEventAsync(item, seconds, itemUiContext._inventoryController, callback, token))
         {
             itemUiContext.FoldItem(item, callback);
         }
