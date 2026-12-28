@@ -5,7 +5,7 @@ using EFT.UI.DragAndDrop;
 using Foldables.Models;
 using Foldables.Models.Items;
 using Foldables.Utils;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace Foldables.Patches.Operations.InRaid;
 
@@ -23,9 +23,7 @@ public class DragInsertPatch : ModulePatch
     public static bool Prefix(GridView __instance, ref OperationResult operation)
     {
         if (
-#pragma warning disable CS0618 // Type or member is obsolete
             !InGameStatus.InRaid
-#pragma warning restore CS0618 // Type or member is obsolete
             || __instance.Grid.ParentItem is not IFoldable
             || !__instance.Grid.ParentItem.IsFolding(__instance._itemController)
         )
