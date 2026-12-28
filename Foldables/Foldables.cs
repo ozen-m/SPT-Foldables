@@ -33,7 +33,7 @@ using Object = Il2CppSystem.Object;
 
 namespace Foldables;
 
-[BepInPlugin("com.ozen.foldables", "Foldables", "2.0.0")]
+[BepInPlugin("com.ozen.foldables", "Foldables", "2.0.1")]
 [BepInDependency("com.tyfon.uifixes", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("com.ozen.continuousloadammo", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInIncompatibility("com.kaan.qol")]

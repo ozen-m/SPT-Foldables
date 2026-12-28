@@ -10,7 +10,7 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "Foldables";
     public string Author { get; init; } = "ozen";
     public List<string> Contributors { get; init; } = [];
-    public Version Version { get; init; } = new("2.0.0");
+    public Version Version { get; init; } = new("2.0.1");
     public Range SptVersion { get; init; } = new("~5.0.0");
     public bool HasPrepatcher { get; init; } = false;
     public List<string> Incompatibilities { get; init; } = ["com.kaan.qol"];
