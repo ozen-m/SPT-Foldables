@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Reflection;
-using System.Threading.Tasks;
 using Comfort.Common;
 using EFT.InventoryLogic;
 using EFT.UI;
@@ -31,15 +30,21 @@ public class CallToFoldItemPatch : ModulePatch
         if (MultiSelectInterop.Count > 1)
         {
             MultiSelectInterop.ApplyAll(
-                (itemContext) =>
+                (obj) =>
                 {
+                    var itemContext = MultiSelectInterop.GetItemContext(obj);
+                    if (itemContext == null)
+                    {
+                        L.Warning("Could not find UIFixes.MultiSelectItem.Context");
+                        return Il2CppSystem.Threading.Tasks.Task.CompletedTask;
+                    }
                     var multiSelectItem = itemContext.Item;
                     if (multiSelectItem is not IFoldable)
                     {
-                        return Task.CompletedTask;
+                        return Il2CppSystem.Threading.Tasks.Task.CompletedTask;
                     }
 
-                    var tcs = new TaskCompletionSource<IResult>();
+                    var tcs = new Il2CppSystem.Threading.Tasks.TaskCompletionSource<IResult>();
                     ItemUiContext.Instance.FoldItemWithDelay(multiSelectItem, itemContext, new Action<IResult>(tcs.SetResult));
                     return tcs.Task;
                 },

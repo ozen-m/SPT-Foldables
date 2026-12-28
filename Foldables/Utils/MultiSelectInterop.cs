@@ -1,23 +1,30 @@
 using System;
-using System.Threading.Tasks;
 using BepInEx.Unity.IL2CPP;
 using EFT.InventoryLogic;
 using EFT.UI;
 using HarmonyLib;
-using Version = SemanticVersioning.Version;
+using Range = SemanticVersioning.Range;
 
 namespace Foldables.Utils;
 
 internal static class MultiSelectInterop
 {
-    private static readonly Version _requiredVersion = new(6, 0, 0);
+    private static readonly Range _requiredVersion = new("~7.0.0");
 
     private static bool? _uiFixesLoaded;
     private static Func<int> _getCountMethod;
-    private static Action<ItemUiContext, EItemInfoButton, Func<ItemContext, Task>, bool> _applyAllMethod;
+    private static Action<ItemUiContext, EItemInfoButton, Func<object, Il2CppSystem.Threading.Tasks.Task>, bool> _applyAllMethod;
+    private static AccessTools.FieldRef<object, ItemContext> _contextField;
 
-    /// <value><c>Count</c> represents the number of items in the current selection, null if UI Fixes is not present.</value>
+    /// <summary>
+    /// <c>Count</c> represents the number of items in the current selection, 0 if UI Fixes is not present.
+    /// </summary>
     public static int Count => Loaded() ? _getCountMethod() : 0;
+
+    /// <summary>
+    /// Return MultiSelectItem.Context, null if UI Fixes is not present.
+    /// </summary>
+    public static ItemContext GetItemContext(object multiSelectItem) => Loaded() ? _contextField(multiSelectItem) : null;
 
     /// <summary>
     /// This method takes a <c>Func</c> and calls it *sequentially* on each item in the current selection.
@@ -28,7 +35,7 @@ internal static class MultiSelectInterop
     /// <param name="allOrNothing">If the function must be possible for all selected items.</param>
     /// <param name="itemUiContext">Optional <c>ItemUiContext</c>; will use <c>ItemUiContext.Instance</c> if not provided.</param>
     public static void ApplyAll(
-        Func<ItemContext, Task> func,
+        Func<object, Il2CppSystem.Threading.Tasks.Task> func,
         EItemInfoButton interaction,
         bool allOrNothing,
         ItemUiContext itemUiContext = null
@@ -50,7 +57,7 @@ internal static class MultiSelectInterop
             return _uiFixesLoaded.Value;
         }
         var present = IL2CPPChainloader.Instance.Plugins.TryGetValue("com.tyfon.uifixes", out var pluginInfo);
-        var correctVersion = present && pluginInfo.Metadata.Version >= _requiredVersion;
+        var correctVersion = present && _requiredVersion.IsSatisfied(pluginInfo.Metadata.Version, true);
         _uiFixesLoaded = present && correctVersion;
 
         if (_uiFixesLoaded.Value)
@@ -59,9 +66,12 @@ internal static class MultiSelectInterop
             {
                 var multiSelectType = Type.GetType("UIFixes.MultiSelect, Tyfon.UIFixes");
                 var applyAllMethodInfo = AccessTools.Method(multiSelectType, "ApplyAll");
-                _applyAllMethod = AccessTools.MethodDelegate<Action<ItemUiContext, EItemInfoButton, Func<ItemContext, Task>, bool>>(
-                    applyAllMethodInfo
-                );
+                _applyAllMethod = AccessTools.MethodDelegate<
+                    Action<ItemUiContext, EItemInfoButton, Func<object, Il2CppSystem.Threading.Tasks.Task>, bool>
+                >(applyAllMethodInfo);
+
+                var multiSelectItemType = Type.GetType("UIFixes.MultiSelectItem, Tyfon.UIFixes");
+                _contextField = AccessTools.FieldRefAccess<ItemContext>(multiSelectItemType, "_context");
 
                 var multiSelectControllerType = Type.GetType("UIFixes.MultiSelectController, Tyfon.UIFixes");
                 var getCountMethodInfo = AccessTools.Method(multiSelectControllerType, "GetCount");
