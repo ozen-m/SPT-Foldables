@@ -36,6 +36,7 @@ namespace Foldables;
 [BepInPlugin("com.ozen.foldables", "Foldables", "2.0.0")]
 [BepInDependency("com.tyfon.uifixes", BepInDependency.DependencyFlags.SoftDependency)]
 [BepInDependency("com.ozen.continuousloadammo", BepInDependency.DependencyFlags.SoftDependency)]
+[BepInIncompatibility("com.kaan.qol")]
 public class Foldables : BasePlugin
 {
     private const string BackpackId = "5448e53e4bdc2d60728b4567";

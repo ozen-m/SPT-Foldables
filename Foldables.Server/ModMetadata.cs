@@ -13,7 +13,7 @@ public record ModMetadata : IModMetadata
     public Version Version { get; init; } = new("2.0.0");
     public Range SptVersion { get; init; } = new("~5.0.0");
     public bool HasPrepatcher { get; init; } = false;
-    public List<string> Incompatibilities { get; init; } = [];
+    public List<string> Incompatibilities { get; init; } = ["com.kaan.qol"];
     public Dictionary<string, Range> ModDependencies { get; init; }
     public string Url { get; init; } = "https://github.com/ozen-m/SPT-Foldables";
     public string License { get; init; } = "GNU GPLv3";
