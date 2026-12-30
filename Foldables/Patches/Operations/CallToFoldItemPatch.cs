@@ -12,17 +12,25 @@ namespace Foldables.Patches.Operations;
 /// <summary>
 /// Replace call to ItemUiContext.FoldItem with ours with delay. Also handle MultiSelect
 /// </summary>
+/// <remarks>
+/// Can't patch ItemUiContext.FoldItem directly since ItemUiContext loses ItemContext on pointer exit,
+/// so middle mouse click works to close open windows, but selecting fold/unfold dropdown will not.
+/// </remarks>
 public class CallToFoldItemPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return typeof(ItemUiContext).GetMethod(nameof(ItemUiContext.FoldItem));
+        return typeof(BaseItemContextInteractions).GetMethod(nameof(BaseItemContextInteractions.ExecuteInteractionInternal));
     }
 
     [PatchPrefix]
-    protected static bool Prefix(ItemUiContext __instance, Item item)
+    public static bool Prefix(BaseItemContextInteractions __instance, EItemInfoButton interaction)
     {
-        if (item is not IFoldable foldableItem)
+        if (interaction != EItemInfoButton.Fold && interaction != EItemInfoButton.Unfold)
+        {
+            return true;
+        }
+        if (__instance.Item is not IFoldable foldableItem)
         {
             return true;
         }
@@ -50,12 +58,12 @@ public class CallToFoldItemPatch : ModulePatch
                 },
                 foldableItem.Folded ? EItemInfoButton.Unfold : EItemInfoButton.Fold,
                 false,
-                __instance
+                __instance.ItemUiContext
             );
         }
         else
         {
-            __instance.FoldItemWithDelay(item, __instance.CurrentItemContext);
+            __instance.ItemUiContext.FoldItemWithDelay(__instance.Item, __instance.ItemContext);
         }
         return false;
     }
